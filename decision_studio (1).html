@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Studio | Weighted Decision Simulator</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#68738a;--line:#e5e9f1;--accent:#635bdb;--accent2:#8b83ff;--good:#16845b;--warn:#b76b16;--shadow:0 12px 32px rgba(29,39,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{padding:34px 22px 26px;background:linear-gradient(120deg,#211d50,#5149b8 65%,#827aff);color:#fff}
+.wrap{max-width:1160px;margin:auto}header .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;font-weight:700}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}header p{margin:10px 0 0;max-width:700px;color:#e6e4ff}
+main{max-width:1160px;margin:24px auto;padding:0 18px 50px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}.panel h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:700;color:#59647a;margin:0 0 6px}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #dce1eb;border-radius:10px;padding:10px 11px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #635bdb18}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;transition:.15s}
+button:hover{transform:translateY(-1px)}.primary{background:var(--accent);color:#fff}.secondary{background:#efefff;color:#5149b8}.ghost{background:#f3f5f9;color:#59647a}.danger{background:#fff0f0;color:#b44343}.small{font-size:12px;padding:7px 10px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.field{margin-bottom:13px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.list{display:grid;gap:9px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;background:#fafbfe;border:1px solid var(--line);border-radius:12px}.item input{padding:8px}.item .actions{display:flex;gap:6px}
+.criteria-head,.criterion{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(105px,1fr) 75px 36px;gap:10px;align-items:center}.criteria-head{font-size:11px;color:var(--muted);font-weight:700;padding:0 8px 7px}.criterion{padding:9px 8px;border-top:1px solid var(--line)}.criterion input[type=range]{padding:0;accent-color:var(--accent)}.weight{font-variant-numeric:tabular-nums;font-weight:800;text-align:right}.hint{font-size:12px;color:var(--muted)}
+.scoretable{width:100%;border-collapse:collapse;min-width:600px}.scoretable th,.scoretable td{text-align:center;padding:12px 10px;border-bottom:1px solid var(--line)}.scoretable th:first-child,.scoretable td:first-child{text-align:left}.scoretable th{font-size:12px;color:var(--muted);font-weight:700}.scoretable input{min-width:70px;text-align:center;padding:8px}.tablewrap{overflow-x:auto}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:16px}.winner{background:linear-gradient(135deg,#f0efff,#f7f6ff);border:1px solid #dedcff;border-radius:14px;padding:18px}.winner .score{font-size:34px;font-weight:850;color:var(--accent);line-height:1.15}.winner .name{font-size:18px;font-weight:800;margin:5px 0}.ranklist{display:grid;gap:10px}.rankrow{display:grid;grid-template-columns:28px minmax(90px,1fr) 2fr 55px;gap:10px;align-items:center}.bar{height:10px;background:#edf0f6;border-radius:20px;overflow:hidden}.bar span{height:100%;display:block;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px}.ranknum{font-weight:800;color:var(--muted)}.rankscore{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.note{background:#fff9e9;border:1px solid #f4e5b8;padding:12px 14px;border-radius:12px;color:#74551e;font-size:12px;margin-top:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.total{font-weight:800;color:var(--accent)}.footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.result{grid-template-columns:1fr}.criteria-head,.criterion{grid-template-columns:minmax(110px,1.2fr) minmax(90px,1fr) 48px 30px;gap:6px}.panel{padding:16px}.rankrow{grid-template-columns:22px minmax(75px,1fr) 1.2fr 45px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">A practical decision tool</div><h1>Decision Studio</h1><p>Compare your options with weighted criteria. Set what matters most, score each choice, and see which option comes out on top.</p></div></header>
+<main>
+<div class="grid">
+<section class="panel">
+<h2>1. Name your options</h2><p class="sub">Add the choices you want to compare. You can compare two or more.</p>
+<div id="options" class="list"></div>
+<div class="toolbar" style="margin-top:12px"><button class="secondary small" id="addOption">＋ Add option</button></div>
+</section>
+<section class="panel">
+<h2>2. Set your criteria</h2><p class="sub">Add the factors that matter. Give each factor a weight from 1 (low importance) to 10 (critical).</p>
+<div class="criteria-head"><span>Criterion</span><span>Importance</span><span style="text-align:right">Weight</span><span></span></div>
+<div id="criteria"></div>
+<div class="row between" style="margin-top:12px;flex-wrap:wrap"><button class="secondary small" id="addCriterion">＋ Add criterion</button><span class="hint">Total weight: <b class="total" id="totalWeight">0</b></span></div>
+</section>
+<section class="panel full">
+<div class="row between" style="flex-wrap:wrap"><div><h2>3. Score each option</h2><p class="sub" style="margin-bottom:0">Rate each option against every criterion from 1 (poor) to 10 (excellent).</p></div><button class="ghost small" id="resetScores">Reset scores</button></div>
+<div class="tablewrap" style="margin-top:14px"><table class="scoretable"><thead id="scoreHead"></thead><tbody id="scoreBody"></tbody></table></div>
+<div class="hint" style="margin-top:9px">Tip: For cost, commute time or risk, a higher score should mean better / more desirable (for example, lower cost = higher score).</div>
+</section>
+<section class="panel full">
+<div class="row between" style="flex-wrap:wrap"><div><h2>4. Your decision results</h2><p class="sub" style="margin-bottom:0">Scores are weighted and normalised to a percentage out of 100.</p></div><div class="toolbar"><button class="secondary small" id="saveBtn">Save in this browser</button><button class="ghost small" id="exportBtn">Export CSV</button><button class="ghost small" id="printBtn">Print</button></div></div>
+<div class="result" style="margin-top:17px">
+<div class="winner" id="winner"><div class="hint">CURRENT TOP OPTION</div><div class="name">Add options to begin</div><div class="score">—</div><div class="hint">Your result will appear here.</div></div>
+<div class="ranklist" id="ranking"></div>
+</div>
+<div class="note"><b>Remember:</b> This is a decision-support tool, not an automatic answer. The result depends on the criteria, weights and scores you choose. For important decisions, use the score as one input alongside your judgement and any relevant professional advice.</div>
+</section>
+</div>
+<div class="footer">Decision Studio · Your entries stay in this browser unless you export them.</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let options = [{id:1,name:"Option A"},{id:2,name:"Option B"}];
+let criteria = [
+ {id:1,name:"Cost / affordability",weight:8},
+ {id:2,name:"Long-term growth",weight:9},
+ {id:3,name:"Convenience",weight:6},
+ {id:4,name:"Personal preference",weight:7}
+];
+let scores = {};
+let nextOption=3,nextCriterion=5;
+const key=(o,c)=>`${o}-${c}`;
+function getScore(o,c){return scores[key(o,c)] ?? 5}
+function setScore(o,c,v){scores[key(o,c)]=Number(v);renderResults()}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function renderOptions(){
+ $("#options").innerHTML=options.map(o=>`<div class="item"><input aria-label="Option name" value="${esc(o.name)}" data-option-name="${o.id}"><button class="danger small" data-remove-option="${o.id}" title="Remove option">✕</button></div>`).join("");
+ $("#options").querySelectorAll("[data-option-name]").forEach(el=>el.addEventListener("input",e=>{options.find(o=>o.id==e.target.dataset.optionName).name=e.target.value;renderScoreTable();renderResults()}));
+ $("#options").querySelectorAll("[data-remove-option]").forEach(el=>el.addEventListener("click",()=>{if(options.length<=2){alert("Keep at least two options to compare.");return}let id=Number(el.dataset.removeOption);options=options.filter(o=>o.id!==id);Object.keys(scores).filter(k=>k.startsWith(id+"-")).forEach(k=>delete scores[k]);renderAll()}));
+}
+function renderCriteria(){
+ $("#criteria").innerHTML=criteria.map(c=>`<div class="criterion"><input aria-label="Criterion name" value="${esc(c.name)}" data-criterion-name="${c.id}"><input type="range" min="1" max="10" value="${c.weight}" data-weight="${c.id}"><span class="weight" id="weight-${c.id}">${c.weight}/10</span><button class="danger small" data-remove-criterion="${c.id}" title="Remove criterion">✕</button></div>`).join("");
+ $("#criteria").querySelectorAll("[data-criterion-name]").forEach(el=>el.addEventListener("input",e=>{criteria.find(c=>c.id==e.target.dataset.criterionName).name=e.target.value;renderScoreTable();renderResults()}));
+ $("#criteria").querySelectorAll("[data-weight]").forEach(el=>el.addEventListener("input",e=>{let c=criteria.find(c=>c.id==e.target.dataset.weight);c.weight=Number(e.target.value);$("#weight-"+c.id).textContent=c.weight+"/10";$("#totalWeight").textContent=criteria.reduce((a,x)=>a+x.weight,0);renderResults()}));
+ $("#criteria").querySelectorAll("[data-remove-criterion]").forEach(el=>el.addEventListener("click",()=>{if(criteria.length<=1){alert("Keep at least one criterion.");return}let id=Number(el.dataset.removeCriterion);criteria=criteria.filter(c=>c.id!==id);Object.keys(scores).filter(k=>k.endsWith("-"+id)).forEach(k=>delete scores[k]);renderAll()}));
+ $("#totalWeight").textContent=criteria.reduce((a,c)=>a+c.weight,0);
+}
+function renderScoreTable(){
+ $("#scoreHead").innerHTML=`<tr><th>Criterion</th>${options.map(o=>`<th>${esc(o.name||"Unnamed option")}</th>`).join("")}</tr>`;
+ $("#scoreBody").innerHTML=criteria.map(c=>`<tr><td><b>${esc(c.name||"Unnamed criterion")}</b><br><span class="hint">Weight: ${c.weight}/10</span></td>${options.map(o=>`<td><input type="number" min="1" max="10" step="1" value="${getScore(o.id,c.id)}" aria-label="${esc(o.name)} score for ${esc(c.name)}" data-score-option="${o.id}" data-score-criterion="${c.id}"></td>`).join("")}</tr>`).join("");
+ $("#scoreBody").querySelectorAll("[data-score-option]").forEach(el=>el.addEventListener("change",e=>{let v=Number(e.target.value);if(!Number.isFinite(v))v=1;v=Math.max(1,Math.min(10,Math.round(v)));e.target.value=v;setScore(Number(e.target.dataset.scoreOption),Number(e.target.dataset.scoreCriterion),v)}));
+}
+function calculate(){
+ let total=criteria.reduce((a,c)=>a+c.weight,0)||1;
+ return options.map(o=>{let weighted=criteria.reduce((a,c)=>a+getScore(o.id,c.id)*c.weight,0);return {...o,raw:weighted/total,percent:weighted/(total*10)*100}}).sort((a,b)=>b.percent-a.percent);
+}
+function renderResults(){
+ let ranked=calculate(),winner=ranked[0];
+ if(!winner){$("#winner").innerHTML='<div class="name">Add options to begin</div>';$("#ranking").innerHTML="";return}
+ $("#winner").innerHTML=`<div class="hint">CURRENT TOP OPTION</div><div class="name">${esc(winner.name||"Unnamed option")}</div><div class="score">${winner.percent.toFixed(1)}%</div><div class="hint">Weighted decision score</div>`;
+ $("#ranking").innerHTML=ranked.map((o,i)=>`<div class="rankrow"><div class="ranknum">#${i+1}</div><div><b>${esc(o.name||"Unnamed")}</b></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,o.percent))}%"></span></div><div class="rankscore">${o.percent.toFixed(1)}%</div></div>`).join("");
+}
+function renderAll(){renderOptions();renderCriteria();renderScoreTable();renderResults()}
+$("#addOption").addEventListener("click",()=>{let id=nextOption++;options.push({id,name:"Option "+String.fromCharCode(64+options.length+1)});criteria.forEach(c=>scores[key(id,c.id)]=5);renderAll()});
+$("#addCriterion").addEventListener("click",()=>{let id=nextCriterion++;criteria.push({id,name:"New criterion",weight:5});options.forEach(o=>scores[key(o.id,id)]=5);renderAll()});
+$("#resetScores").addEventListener("click",()=>{if(!confirm("Reset every score to 5?"))return;scores={};renderScoreTable();renderResults()});
+function snapshot(){return {options,criteria,scores,nextOption,nextCriterion}}
+$("#saveBtn").addEventListener("click",()=>{try{localStorage.setItem("decisionStudioData",JSON.stringify(snapshot()));alert("Saved in this browser. Your setup will be available when you reopen this page in the same browser.");}catch(e){alert("Could not save in this browser.")}});
+function loadSaved(){try{let d=JSON.parse(localStorage.getItem("decisionStudioData"));if(d&&Array.isArray(d.options)&&Array.isArray(d.criteria)){options=d.options;criteria=d.criteria;scores=d.scores||{};nextOption=d.nextOption||10;nextCriterion=d.nextCriterion||10}}catch(e){}}
+$("#exportBtn").addEventListener("click",()=>{let ranked=calculate(),rows=[["Rank","Option","Weighted score (%)"],...ranked.map((o,i)=>[i+1,o.name,o.percent.toFixed(2)]),[],["Criterion","Weight",...options.map(o=>o.name)],...criteria.map(c=>[c.name,c.weight,...options.map(o=>getScore(o.id,c.id))])];let csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="decision-studio-results.csv";a.click();URL.revokeObjectURL(url)});
+$("#printBtn").addEventListener("click",()=>window.print());
+loadSaved();renderAll();
+</script>
+</body>
+</html>
